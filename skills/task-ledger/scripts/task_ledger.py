@@ -530,8 +530,8 @@ def cmd_new(args) -> int:
             parent_path = resolve(args.parent, "").path
         except SystemExit:
             parent_path = None
-    # 同じスレッドで、紐づいたノートの子タスクを作ることは許す
-    dup = [n for n in notes if thread and thread in n.threads() and n.path != parent_path]
+    # 親を明示した子タスクは意図して作るので、同じスレッドに紐づくノートがあっても作る
+    dup = [] if parent_path else [n for n in notes if thread and thread in n.threads()]
     dup += [n for n in notes if n not in dup and norm_title(n.title) == norm_title(args.title)]
     if dup:
         print("既存のタスクノートがあります。新しく作らず、こちらを update してください:")
