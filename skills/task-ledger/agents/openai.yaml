@@ -1,0 +1,4 @@
+interface:
+  display_name: "タスク台帳"
+  short_description: "案件ごとのタスクノートに状態・決定・経過を記録し、全体像を表示"
+  default_prompt: "Use $task-ledger to record this work in my task ledger."

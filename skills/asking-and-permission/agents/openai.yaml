@@ -1,0 +1,4 @@
+interface:
+  display_name: "本人への確認と許可の範囲"
+  short_description: "確認・質問・停止・引継ぎの前に許可の範囲と本人負担を判断"
+  default_prompt: "Use $asking-and-permission before asking me or stopping."

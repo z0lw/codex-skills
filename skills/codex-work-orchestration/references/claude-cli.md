@@ -1,37 +1,23 @@
----
-name: claude-worker
-description: Claude Code CLIでのレビュー・調査・実作業やCLI経由のFable直接相談が指定された時、または必要なモデル・実行環境をCodex内では利用できない時に、非対話で実行して証跡を回収する。Claude等のモデル名だけの一般相談・委任はCodex内を優先し、本スキルへ自動的に回さない。
----
+# Claude Code CLIでの委任・相談
 
-# Claude Worker
+Claude Code CLI（`claude`）を非対話モードで起動し、タスクを委任して結果をJSONで回収する手順。前提は `claude` がPATHにあることのみ。
 
-Claude Code CLI（`claude`）を非対話モードで起動し、タスクを委任して結果をJSONで回収するスキル。前提は `claude` がPATHにあることのみ。
-
-通常のClaudeモデルへの相談・委任はCodex内のサブエージェントを優先する。このスキルはClaude Code CLIが指定された場合、または必要なモデル・実行環境を利用可能かつ許可されたCodex内経路で満たせない場合に使う。該当する単発のレビュー・分析・実作業は、このスキルで起動から結果確認まで進める。委任するという理由だけで `codex-work-orchestration` を併用しない。複数担当の依存関係や編集範囲の調整、スレッド・ホスト間の引渡し、依頼された継続実行が必要な場合に限り、同スキルを併用する。通常の委任にagmsg・Git・daemonは不要。
+通常のClaudeモデルへの相談・委任はCodex内のサブエージェントを優先する。この手順はClaude Code CLIが指定された場合、または必要なモデル・実行環境を利用可能かつ許可されたCodex内経路で満たせない場合に使う。Claude等のモデル名だけの一般相談・委任は、この手順へ自動的に回さない。該当する単発のレビュー・分析・実作業は、このファイルとここからリンクする節だけで起動から結果確認まで進める。委任するという理由だけで [coordination.md](coordination.md)・[continuity.md](continuity.md) を追加で読まない。複数担当の依存関係や編集範囲の調整なら [coordination.md](coordination.md)、スレッド・ホスト間の引渡し、依頼された継続実行なら [continuity.md](continuity.md) の該当手順を使う。相談・レビューでは [相談文と結果の検収](consultation-models.md#相談文と結果の検収) を直接参照する。通常の委任にagmsg・Git・daemonは不要。
 
 ## 短い相談か、独立作業の委任か
 
-- **通常のClaudeへの短い相談（このスキルの対象外）**: Codex内で利用できる指定モデルのサブエージェントへ、対象文と一つの問いを渡す。CLI経由が指定された短い相談なら同じ最小入力を直接CLIへ渡す。短い相談へ`claude-worker.sh`、8項目の委任契約、長文context、補助機構を追加せず、不要な追問・再実行をしない。
-- **独立したレビュー・読取り分析の委任**: 本スキルのCLI適用条件を満たす原稿・コード・資料のレビューや調査・比較・分析に使う。資料が一つでも対象になる。読み取りと回答のみで、編集はさせない（プロンプトに「ファイルを変更しない」を明記）。
+- **通常のClaudeへの短い相談（このCLI手順の対象外）**: Codex内で利用できる指定モデルのサブエージェントへ、対象文と一つの問いを渡す。CLI経由が指定された短い相談なら同じ最小入力を直接CLIへ渡す。短い相談へ`claude-worker.sh`、委任契約、長文context、補助機構を追加せず、不要な追問・再実行をしない。
+- **独立したレビュー・読取り分析の委任**: 本手順のCLI適用条件を満たす原稿・コード・資料のレビューや調査・比較・分析に使う。資料が一つでも対象になる。読み取りと回答のみで、編集はさせない（相談文への明記は[相談文と結果の検収](consultation-models.md#相談文と結果の検収)に従う）。
 - **実作業の委任**: Claudeは割り当てられたスコープ内でファイルを調査・編集し、コマンドやテストを実行し、証跡（変更ファイル・実行コマンドと出力）付きで結果を返す。
 - **CLI経由のFable直接相談**: Fableに加えてClaude Code CLI経由が指定された場合、または必要なモデル・実行環境をCodex内で満たせない場合だけ
-  [references/direct-fable-consult.md](references/direct-fable-consult.md)
+  [direct-fable-consult.md](direct-fable-consult.md)
   を全文読み、固定モデル・同一session・安全なstdin経路で相談する。
 
 ## 依頼内容と操作範囲
 
-相談・レビューの送信前と検収時は、[相談文と結果の検収](../codex-work-orchestration/references/consultation-models.md#相談文と結果の検収)を適用する。親の案・未確認の前提を利用者の要求として渡さず、必要な独立検討を終えたことまで確かめる。
+相談・レビューの送信前と検収時は、[相談文と結果の検収](consultation-models.md#相談文と結果の検収)を適用する。親の案・未確認の前提を利用者の要求として渡さず、必要な独立検討を終えたことまで確かめる。
 
-目的、対象、操作範囲、完了の根拠が分かる短いプロンプトを渡す。以下は確認する情報であり、8つの見出しや定型文を毎回作る必要はない。重なる項目はまとめ、レビューなら対象資料・確認事項・編集禁止・根拠付きの返答を一段落に書いてよい。ラッパーは `bypassPermissions` を使うため、読取り・書込み範囲と禁止する副作用は明示する。既存の許可を超える操作を委任せず、外部送信・公開・認証変更などはその操作に必要な許可を確認する。
-
-1. **objective** — 達成すべきこと
-2. **working directory** — 絶対パス（既存ディレクトリ。Gitリポジトリである必要はない）
-3. **read/write scope** — 読んでよい範囲と、書き換えてよい範囲
-4. **permissions** — 許可する操作（コマンド実行・テスト・ネットワーク等）
-5. **forbidden actions** — 禁止事項（スコープ外の編集、未許可の削除・Git変更、ユーザーの手元変更の破棄 等）。Gitの読取りと変更は区別する。
-6. **completion criteria** — 完了条件
-7. **validation** — 完了の検証方法（実行すべきテスト・確認コマンド）
-8. **return format** — 返答形式（変更ファイル一覧、実行コマンドと出力、未解決事項）
+目的、対象、操作範囲、完了の根拠が分かる短いプロンプトを渡す。委任契約は [coordination.md の Before dispatch](coordination.md#before-dispatch) の compact contract の項目を確認する（その節だけ読めばよい）。CLI固有の追加点: ラッパーは `bypassPermissions` を使うため、読取り・書込み範囲と禁止する副作用は明示する。既存の許可を超える操作を委任せず、外部送信・公開・認証変更などはその操作に必要な許可を確認する。
 
 ## ローカル資料を使う委任
 
@@ -40,6 +26,14 @@ Claude Code CLI（`claude`）を非対話モードで起動し、タスクを委
 - 事実の帰属が重要な作業だけ、実際に読んだ資料と判断に効いた出典を返させ、親が主張と出典の対応を確認する。
 - 曖昧な資料から人物の属性、発言者、誰が何を言ったかを推定しない。明示的な根拠がなければ不明として残す。
 
+## Claude Code の Advisor
+
+作業途中に別担当へ相談する共通の判断・文脈の渡し方は [相談先とFableのモデル選定](consultation-models.md) に従う。以下はClaude Code固有の実装。
+
+`/advisor` はスキルではなく、Claude Codeが作業中の判断時に別モデルへ助言を求める実験的な組み込み機能。独立した担当へ限定資料を渡す通常の相談とは異なり、助言側はツール呼出しと結果を含む会話全体を受け取り、呼出しはClaudeが判断する。利用可否・モデルの組合せ・費用と表示は[公式資料](https://code.claude.com/docs/en/advisor)で確認する。設定済み表示は実際の助言呼出しや検収を証明しない。
+
+既存設定を勝手に変更しない。明示された相談・検証の目的と情報の送信範囲、既存のモデル・費用許可に合う場合に限り利用を判断し、必要なら単一セッション用 `--advisor` を使う。`/advisor <model>` は既定設定を保存し得る。助言の採否は親が資料と結果で判断し、特定モデル・経路・独立検討が要求された相談の代用にしない。
+
 ## 起動方法
 
 プロンプトは必ずstdinで渡す（引数渡しはシェル展開事故の元）。ヒアドキュメントは `<<'PROMPT'`（クォート付き）を使う。
@@ -47,7 +41,7 @@ Claude Code CLI（`claude`）を非対話モードで起動し、タスクを委
 新規セッション:
 
 ```bash
-~/.codex/skills/claude-worker/scripts/claude-worker.sh -C /path/to/workdir <<'PROMPT'
+~/.codex/skills/codex-work-orchestration/scripts/claude-worker.sh -C /path/to/workdir <<'PROMPT'
 <タスク契約全文>
 PROMPT
 ```
@@ -57,7 +51,7 @@ PROMPT
 継続（回答内容に依存するフォローアップ・修正指示）:
 
 ```bash
-~/.codex/skills/claude-worker/scripts/claude-worker.sh -C /path/to/workdir -r <session_id> <<'PROMPT'
+~/.codex/skills/codex-work-orchestration/scripts/claude-worker.sh -C /path/to/workdir -r <session_id> <<'PROMPT'
 <追加指示・修正指示>
 PROMPT
 ```
@@ -68,12 +62,12 @@ PROMPT
 
 - **直列実行**: 書き込みスコープが重なる委任を並行起動しない。同一作業ディレクトリへの書き込みは1セッションずつ順番に。読み取り専用の相談は並行してよい。
 - **ユーザー変更の保全**: 委任中・委任間にユーザーが編集した可能性のあるファイルは、上書き前に現状を読み直してから差分を当てるようプロンプトで指示する。「ユーザーの手元変更を破棄しない」を禁止事項に含める。
-- **検収はCodexの責務**: 読取りレビューでは、指摘と根拠を実資料・差分・確認記録に照合する。実作業では変更と必要な動作を確認する。同じ対象・最終版の有効な検証結果は利用し、すべてのコマンドを一律に再実行しない。矛盾や証拠不足がある箇所だけ追加確認する。
+- **検収はCodexの責務**: [coordination.md の Parent acceptance](coordination.md#parent-acceptance) に従う（その節だけ読めばよい）。
 - **失敗時**: `is_error` がtrue、または完了条件未達なら、同一セッション（`-r`）へ具体的な修正指示を送る。2回続けて失敗したら契約の切り方から見直す。
 
 ## 対話TUIで起動したClaudeの監視
 
-`spawn` 等で対話TUI（別ターミナル・別ペイン）としてClaudeを起動した場合、このスキルの非対話JSON回収は使えない。以下を実行条件とする。
+`spawn` 等で対話TUI（別ターミナル・別ペイン）としてClaudeを起動した場合、この手順の非対話JSON回収は使えない。外部対話CLI共通の原則は [continuity.md の Waiting and liveness](continuity.md#waiting-and-liveness)。以下をClaude Codeでの実行条件とする。
 
 ### 生存確認に使ってよい証拠
 

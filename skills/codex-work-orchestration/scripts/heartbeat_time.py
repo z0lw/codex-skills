@@ -37,7 +37,7 @@ def main() -> int:
     parser.add_argument("--created-at", help="Automation creation instant, ISO 8601; defaults to now")
     parser.add_argument("--check-rrule", help="Saved RRULE to verify instead of generating one")
     parser.add_argument("--automation-id", help="Saved automation ID; required for verification")
-    parser.add_argument("--database", type=Path, default=Path.home() / ".codex/sqlite/codex-dev.db", help="Native scheduler database, opened read-only")
+    parser.add_argument("--database", type=Path, default=Path.home() / ".codex/sqlite/codex.db", help="Native scheduler database, opened read-only")
     args = parser.parse_args()
 
     local_zone = ZoneInfo(args.zone)

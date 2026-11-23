@@ -1,0 +1,4 @@
+interface:
+  display_name: "操作の影響と外部への送信"
+  short_description: "削除・設定変更・ファイル作成・外部送信・個人情報の前に影響を確認"
+  default_prompt: "Use $side-effects-and-sending before this change or send."

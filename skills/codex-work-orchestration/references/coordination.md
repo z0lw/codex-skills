@@ -8,14 +8,17 @@ Derive Done from the original request and accumulated corrections before choosin
 
 Before selecting any execution mechanism, carry the user’s explicit conditions through every necessary phase. Check the proposed actor, route, scope, and permissions against those conditions before comparing efficiency or quality. A phase boundary or a recommended validation method does not establish an exception; an exception needs support in the user’s words and context. If the proposed mechanism fails that check, select a compatible mechanism rather than relabeling the phase.
 
-Use the delegation decision in AGENTS.md and the [model and route defaults](user-work-preferences.md). Short edits normally favor direct work when handoff costs dominate; a requirement to delegate code changes does not extend to documentation or task notes. Do not delegate merely to relay a one-line change.
+Use the delegation decision in AGENTS.md and the spawn_agent role list. Short edits normally favor direct work when handoff costs dominate; a requirement to delegate code changes does not extend to documentation or task notes. Do not delegate merely to relay a one-line change.
 
-State a compact contract in the task message:
+State a compact contract in the task message. These are items to confirm, not headings or boilerplate to produce every time; merge overlapping items, and a review may state the target material, points to check, the no-edit rule, and an evidence-backed answer in one paragraph:
 
-- outcome, explicitly requested changes, and behavior that must stay unchanged;
-- source paths, relevant user instructions, dependencies, and known dirty state;
-- read-only status or an authorized write set, its owner, parent-owned or completed deliverables excluded from that assignment, and forbidden side effects;
-- evidence to return, necessary validation, blocking conditions, and parent return point.
+- objective: outcome, explicitly requested changes, and behavior that must stay unchanged;
+- working directory as an absolute path to an existing directory (it need not be a Git repository); source paths, relevant user instructions, dependencies, and known dirty state;
+- read/write scope: read-only status or an authorized write set (what may be read and what may be rewritten), its owner, and parent-owned or completed deliverables excluded from that assignment;
+- permissions: the operations allowed, such as command execution, tests, and network access;
+- forbidden actions and side effects, such as out-of-scope edits, unauthorized deletion or Git changes, and discarding the user's local changes; distinguish Git reads from Git changes;
+- completion criteria, the validation that proves completion (tests or check commands to run), blocking conditions, and parent return point;
+- return format and evidence to return: changed files, commands run with their output, and unresolved items.
 
 Before sending, trace every assigned change, investigation, and check to the user's request or a necessary dependency of that result. Do not promote incidental findings or the parent's recommendations into assigned work. A change to an input source, format, or route preserves the existing decision rules, prompts, settings, and other inputs unless the user requests their change. Remove unsupported work from the outgoing message; if already sent, retract it and any resulting extra differences while continuing the authorized task. Apply the same comparison to the returned diff before acceptance.
 
@@ -25,9 +28,17 @@ Use the tool's supported model, effort, and history fields. Do not require a fix
 
 A successful launch proves process creation only. Read the resulting evidence before treating the lane as started or complete. Read-only workers return source locators, relevant source text, checked scope, and uncertainty. Their recommendations never replace the parent's judgment. If the user restricts a particular workstream to investigation, stop that workstream’s pending mutations, recover existing differences, and let the parent audit and apply changes. Do not generalize that restriction to other work.
 
+## Choosing a collaboration pattern
+
+Choose the smallest pattern that serves the request, subject to the active delegation and model rules. A second opinion is a bounded, read-only question: ask for reasoning and evidence, then decide as parent. For a difficult question that merits independent perspectives, separate the reviewers’ initial analyses, then pass each reviewer the others’ key arguments to rebut where they disagree, and compare the disagreement against the sources; do not treat consensus as proof or force agreement. An implementation assignment has one owner per write set. A handoff transfers responsibility and the full task state, rather than merely asking for an opinion. Use the same owner for corrections where possible.
+
+For a fresh-context agent or cross-thread handoff, make the briefing self-contained: objective, why the task exists, and user constraints (must-not and must-preserve); relevant paths with why each matters, and evidence; current state (what is done, works, and fails), decisions with their rationale, and unsuccessful approaches with why they failed or were abandoned; authorized scope, dependencies, acceptance evidence and return point. Include only what the recipient needs and distinguish verified facts from hypotheses. Preserve the user's exact task semantics: whether the task is investigation-only or includes changes, and the requested kind of change (for example, a fix, or a refactor rather than a rewrite). For continuing sessions, send only the missing context or correction.
+
+Native Codex agents, Claude Code CLI ([claude-cli.md](claude-cli.md)), and DeepSeek Harness (`deepseek-harness-worker`) retain their own launch and completion mechanisms; do not redirect an explicitly specified route.
+
 ## Parent acceptance
 
-A worker's final message is input to acceptance, not proof by itself. Check the evidence relevant to the assignment: for a read-only review, compare the findings with the cited material, diff, and actual inspection record; for an implementation, inspect the changes and necessary behavior; for a deployment, check the target host and the deployed version. Reuse valid evidence for the same target and final version, including checks the parent already performed. Do not rerun every worker command or require deployment checks for a document review. Report only conclusions supported by the evidence and state material limits. If a finding conflicts with the evidence, resolve that discrepancy with the same worker when needed. If the user challenges a claim, investigate the concrete discrepancy before reaffirming it.
+A worker's final message is input to acceptance, not proof by itself. Check the evidence relevant to the assignment: for a read-only review, compare the findings with the cited material, diff, and actual inspection record; for an implementation, inspect the changes and necessary behavior; for a deployment, check the target host and the deployed version. Reuse valid evidence for the same target and final version, including checks the parent already performed. Do not rerun every worker command or require deployment checks for a document review; add checks only where evidence conflicts or is insufficient. Report only conclusions supported by the evidence and state material limits. If a finding conflicts with the evidence, resolve that discrepancy with the same worker when needed. If the user challenges a claim, investigate the concrete discrepancy before reaffirming it.
 
 Decide which changes satisfy the request, repair only affected defects, and verify the final result through the necessary direct route. Reuse valid checks instead of repeating a worker's entire test suite. An independent reviewer gathers observations; it does not decide acceptance or gain write permission through its audit role.
 

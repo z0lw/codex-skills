@@ -11,7 +11,7 @@ substitutes for the selected transport.
 - Fix the objective, working directory, read-only scope, prohibited changes,
   expected answer, and completion condition before launch.
 - Use the latest stable Fable available through this route, with medium effort
-  and no tools. Resolve the version using the [model-selection procedure](../../codex-work-orchestration/references/consultation-models.md); honor an
+  and no tools. Resolve the version using the [model-selection procedure](consultation-models.md); honor an
   explicit user-pinned version. The `fable` alias is not a fixed model ID.
   If this provider resolves it to an older version, invoke the same Claude CLI directly with the verified full ID,
   `-p --effort medium --tools '' --output-format json`, preserving stdin input,
@@ -26,7 +26,7 @@ substitutes for the selected transport.
 Pass the prompt only through stdin:
 
 ```bash
-~/.codex/skills/claude-worker/scripts/claude-worker.sh \
+~/.codex/skills/codex-work-orchestration/scripts/claude-worker.sh \
   -F -C /absolute/project/path <<'PROMPT'
 <complete read-only consultation prompt>
 PROMPT
@@ -57,7 +57,7 @@ Record the initial session ID. Send answer-dependent follow-ups only to that
 same session:
 
 ```bash
-~/.codex/skills/claude-worker/scripts/claude-worker.sh \
+~/.codex/skills/codex-work-orchestration/scripts/claude-worker.sh \
   -F -C /absolute/project/path -r <session_id> <<'PROMPT'
 <answer-dependent follow-up>
 PROMPT

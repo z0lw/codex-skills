@@ -1,0 +1,199 @@
+filters:
+  and:
+    - file.inFolder("tasks")
+formulas:
+  状態名: if(note.status == "doing", "進行中", if(note.status == "waiting", "待ち", if(note.status == "next", "次にやる", if(note.status == "todo", "未着手", if(note.status == "someday", "先送り", if(note.status == "done", "完了", note.status))))))
+properties:
+  formula.状態名:
+    displayName: 状態
+  file.name:
+    displayName: タスク
+  note.status:
+    displayName: 状態
+  note.area:
+    displayName: 区分
+  note.next_action:
+    displayName: 次の行動
+  note.updated:
+    displayName: 更新
+  note.parent:
+    displayName: 親
+  note.progress:
+    displayName: 進捗
+  note.tags:
+    displayName: タグ
+views:
+  - type: table
+    name: 未完了
+    filters:
+      and:
+        - note.status != "done"
+        - note.status != "someday"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - area
+      - next_action
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.area: 70
+      note.next_action: 460
+      note.updated: 110
+  - type: table
+    name: プロジェクト
+    filters:
+      and:
+        - note.type == "project"
+        - note.status != "done"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - next_action
+      - updated
+    sort:
+      - property: file.name
+        direction: ASC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.next_action: 460
+  - type: table
+    name: 進行中
+    filters:
+      and:
+        - note.status == "doing"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - area
+      - next_action
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.area: 70
+      note.next_action: 460
+      note.updated: 110
+  - type: table
+    name: 待ち
+    filters:
+      and:
+        - note.status == "waiting"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - area
+      - next_action
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.area: 70
+      note.next_action: 460
+      note.updated: 110
+  - type: table
+    name: 次・未着手
+    filters:
+      and:
+        - note.status != "doing"
+        - note.status != "waiting"
+        - note.status != "done"
+        - note.status != "someday"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - area
+      - next_action
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.area: 70
+      note.next_action: 460
+      note.updated: 110
+  - type: table
+    name: 更新が古い順
+    filters:
+      and:
+        - note.status != "done"
+        - note.status != "someday"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - area
+      - next_action
+      - updated
+    sort:
+      - property: updated
+        direction: ASC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.area: 70
+      note.next_action: 460
+      note.updated: 110
+  - type: table
+    name: 先送り・完了
+    filters:
+      and:
+        - note.status != "doing"
+        - note.status != "waiting"
+        - note.status != "next"
+        - note.status != "todo"
+    order:
+      - file.name
+      - formula.状態名
+      - progress
+      - parent
+      - area
+      - next_action
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    columnSize:
+      file.name: 380
+      formula.状態名: 90
+      note.progress: 70
+      note.parent: 220
+      note.area: 70
+      note.next_action: 460
+      note.updated: 110
