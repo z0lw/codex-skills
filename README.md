@@ -23,11 +23,14 @@ https://github.com/z0lw/codex-skills のスキルから、私の使い方に合�
 5. コピーしたスキルの中の `<...>` 形式のプレースホルダを利用者の環境に合わせて埋める。`codex-work-orchestration` の委任先は、利用者の `~/.codex/agents/*.toml` の役割設定に従う。`edit-global-memory` を入れた場合、担当の役割設定（SKILL.md の 2.）を利用者のモデルで作る。`task-ledger` を入れた場合は、その SKILL.md の「導入」に沿って保管庫とフックを用意する。`asking-and-permission` と `side-effects-and-sending` を入れた場合は、利用者のグローバルメモリに「どの場面でどのスキルを読むか」を1文ずつ足す。
 6. Codex を再起動し、スキル一覧に出ることを確認して、何を入れて何を見送ったかを短く報告する。
 
+同意の手順を取り入れる場合は、[consent-confirmation](skills/consent-confirmation/SKILL.md) を選んで上の手順で導入します。利用者の了承を得て、指示ファイルに「操作に新たな同意が必要なときは consent-confirmation を読み、本人の返答を待つ」と記します。
+
 ## スキル一覧
 
 | スキル | 内容 | 向く人・前提 |
 | --- | --- | --- |
 | `asking-and-permission` | 本人に確認・質問・手作業を頼む前や、作業を止める前に、許可の範囲と本人の負担を判断する。グローバルメモリの「許可と本人の負担」を場面別に詳しくした規則 | 確認待ちで止まりがちな人 |
+| `consent-confirmation` | 未許可の操作について、対象・費用・影響を示して同意を求める | 購入、情報の送信、常駐設定などを任せる人 |
 | `chatgpt-project-reader` | ChatGPT のプロジェクトのチャットを、アプリ内ブラウザで開いて読む | ChatGPT のプロジェクトを使っている人 |
 | `codex-work-orchestration` | 相談先の選び方、複数の担当の依存関係、スレッドをまたぐ引き継ぎ、長い監視を調整する。Claude Code CLI に非対話で任せて結果を回収する手順も含む | 委任を多く使う人（CLI の手順は Claude Code CLI が使える人） |
 | `deepseek-harness-worker` | DeepSeek Harness（DSH）のセッションに作業を任せ、結果を回収する | DSH を使っている人（アプリと `scripts/dsh-worker.mjs`） |
